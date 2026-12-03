@@ -1,0 +1,23 @@
+name: Synchronize engineering project
+on:
+  workflow_dispatch:
+  issues:
+    types: [opened, reopened, closed]
+permissions:
+  contents: read
+concurrency:
+  group: holocron-project-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: vars.HOLOCRON_PROJECT_NUMBER != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Synchronize issues
+        env:
+          GH_TOKEN: ${{ secrets.HOLOCRON_PROJECT_TOKEN }}
+          PROJECT_NUMBER: ${{ vars.HOLOCRON_PROJECT_NUMBER }}
+        run: python3 scripts/sync-project.py
